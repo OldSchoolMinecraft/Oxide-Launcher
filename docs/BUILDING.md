@@ -1,15 +1,15 @@
 # Native launcher packages
 
-The launcher has its own version in Cargo.toml (currently 1.1.0), independent of
+The launcher has its own version in Cargo.toml (currently 1.2.0), independent of
 the Oxide game version. These packages contain the launcher and its embedded UI
 assets; the game, textures and audio are installed separately through the launcher.
 
 | Platform | Package |
 | --- | --- |
-| Windows x86_64 | `Oxide-Launcher-v1.1.0-windows-x86_64.zip` |
-| Linux x86_64 | `Oxide-Launcher-v1.1.0-linux-x86_64.tar.gz` |
-| Intel Mac | `Oxide-Launcher-v1.1.0-macos-x86_64.zip` |
-| Apple Silicon | `Oxide-Launcher-v1.1.0-macos-aarch64.zip` |
+| Windows x86_64 | `Oxide-Launcher-v1.2.0-windows-x86_64.zip` |
+| Linux x86_64 | `Oxide-Launcher-v1.2.0-linux-x86_64.tar.gz` |
+| Intel Mac | `Oxide-Launcher-v1.2.0-macos-x86_64.zip` |
+| Apple Silicon | `Oxide-Launcher-v1.2.0-macos-aarch64.zip` |
 
 Mac ZIPs contain `Oxide Launcher.app` with versioned Info.plist metadata and a
 native executable. Native builds are ad-hoc signed and verified; no Developer ID
@@ -121,5 +121,5 @@ The client continues to interpret these arguments using its own window/DPI handl
 
 Windows builds use the GUI subsystem for the launcher and `CREATE_NO_WINDOW` for
 the game child process. The client is started directly with its argument list,
-working directory, `HYDRA_HOME`, and redirected stdout/stderr preserved. The native
+working directory, `OXIDE_HOME` (plus the legacy `HYDRA_HOME`), and redirected stdout/stderr preserved. The native
 Windows child-process regression test checks that no console is attached.
