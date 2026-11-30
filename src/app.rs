@@ -415,7 +415,7 @@ impl App {
         self.game_update = GameUpdate::Idle;
         match result {
             Ok(release) => {
-                self.status = format!("Latest release: {}", release.tag_name);
+                self.status = format!("Client release: {}", release.tag_name);
                 self.release_notes = news::parse(release.body.as_deref());
                 self.release = Some(release);
                 if self.settings.auto_update
@@ -734,7 +734,7 @@ mod tests {
         let _ = app.update(Message::Edit(Field::Username, String::new()));
         let _ = app.update(Message::Installed(Ok(Installed {
             tag: "v1.0.1".into(),
-            executable: "hydra-client".into(),
+            executable: "oxide-client".into(),
         })));
         assert!(app.installed.is_some());
         assert!(app.game.is_none());

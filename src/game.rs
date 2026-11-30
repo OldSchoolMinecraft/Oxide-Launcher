@@ -36,6 +36,9 @@ impl Game {
         let log = File::open(&log_path).map_err(|error| error.to_string())?;
         let child = command(&executable)
             .args(args)
+            // oxide-client reads OXIDE_HOME; clients from before the rename
+            // only know HYDRA_HOME.
+            .env("OXIDE_HOME", &directory)
             .env("HYDRA_HOME", &directory)
             .current_dir(&directory)
             .stdin(Stdio::null())

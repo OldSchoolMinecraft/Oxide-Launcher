@@ -98,7 +98,7 @@ pub(crate) fn view(app: &App) -> Element<'_, Message> {
         field(
             "Executable override",
             edit(
-                "Optional · absolute path to rust173 or hydra-client",
+                "Optional · absolute path to oxide-client",
                 &settings.executable,
                 Field::Executable,
             ),

@@ -133,16 +133,7 @@ fn find_executable(root: &Path) -> Result<PathBuf, String> {
                 walk(&entry.path(), found)?;
             } else {
                 let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
-                if [
-                    "rust173",
-                    "rust173.exe",
-                    "rust173-client",
-                    "rust173-client.exe",
-                    "hydra-client",
-                    "hydra-client.exe",
-                ]
-                .contains(&name.as_str())
-                {
+                if EXECUTABLE_NAMES.contains(&name.trim_end_matches(".exe")) {
                     found.push(entry.path());
                 }
             }
@@ -155,11 +146,14 @@ fn find_executable(root: &Path) -> Result<PathBuf, String> {
         Ok(found.remove(0))
     } else {
         Err(
-            "Package must contain exactly one rust173, rust173-client, or hydra-client executable."
+            "Package must contain exactly one oxide-client, hydra-client, rust173-client, or rust173 executable."
                 .into(),
         )
     }
 }
+/// Client executable names, newest first. Older names stay so that earlier
+/// releases remain installable.
+const EXECUTABLE_NAMES: [&str; 4] = ["oxide-client", "hydra-client", "rust173-client", "rust173"];
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -208,7 +202,11 @@ mod tests {
             .output()
             .unwrap();
         assert!(version.status.success());
-        assert!(String::from_utf8_lossy(&version.stdout).starts_with("hydra-client "));
+        let version = String::from_utf8_lossy(&version.stdout);
+        assert!(
+            version.starts_with("oxide-client ") || version.starts_with("hydra-client "),
+            "{version}"
+        );
         let settings = crate::settings::Settings {
             username: "Launcher_Test".into(),
             mute: true,
@@ -219,6 +217,7 @@ mod tests {
         let output = std::process::Command::new(executable)
             .args(settings.arguments().unwrap())
             .arg("--help")
+            .env("OXIDE_HOME", &game)
             .env("HYDRA_HOME", &game)
             .current_dir(&game)
             .output()
@@ -256,11 +255,24 @@ mod tests {
     fn finds_nested_binary() {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir(dir.path().join("bin")).unwrap();
-        fs::write(dir.path().join("bin/hydra-client"), "test").unwrap();
+        fs::write(dir.path().join("bin/oxide-client"), "test").unwrap();
         assert!(
             find_executable(dir.path())
                 .unwrap()
-                .ends_with("bin/hydra-client")
+                .ends_with("bin/oxide-client")
         );
+    }
+    #[test]
+    fn finds_every_client_name() {
+        for name in EXECUTABLE_NAMES {
+            for file in [name.to_string(), format!("{name}.exe")] {
+                let dir = tempfile::tempdir().unwrap();
+                fs::write(dir.path().join(&file), "test").unwrap();
+                assert!(find_executable(dir.path()).unwrap().ends_with(&file));
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("oxide-server"), "test").unwrap();
+        assert!(find_executable(dir.path()).is_err());
     }
 }

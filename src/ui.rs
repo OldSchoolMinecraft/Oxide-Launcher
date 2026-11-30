@@ -9,6 +9,12 @@ use iced::{
     widget::{button, column, container, rich_text, row, scrollable, span, text, text_input},
 };
 
+/// Width of the launch bar's side columns; fixed so its controls keep their
+/// size when the window is resized. The Play button takes the remaining space.
+const SIDE_WIDTH: f32 = 240.;
+/// Width of "Edit Profile" and "Check for updates": half a side column, less the gap.
+const SIDE_BUTTON_WIDTH: f32 = (SIDE_WIDTH - 6.) / 2.;
+
 impl App {
     pub(crate) fn view(&self) -> Element<'_, Message> {
         let mut tab_row = row![
@@ -121,19 +127,20 @@ impl App {
             .align_y(iced::Center),
             row![
                 button(container(text("Edit Profile").size(12)).center_x(Fill))
-                    .width(Fill)
+                    .width(SIDE_BUTTON_WIDTH)
                     .padding([5, 6])
                     .style(chrome::control)
                     .on_press(Message::Page(Page::Settings)),
                 button(container(text("Check for updates").size(12)).center_x(Fill))
-                    .width(Fill)
+                    .width(SIDE_BUTTON_WIDTH)
                     .padding([5, 6])
                     .style(chrome::control)
                     .on_press_maybe((!self.busy()).then_some(Message::Check)),
             ]
             .spacing(6)
         ]
-        .spacing(6);
+        .spacing(6)
+        .width(SIDE_WIDTH);
         let play = button(
             container(text(title).size(16).font(BOLD))
                 .center_x(Fill)
@@ -167,9 +174,9 @@ impl App {
         .align_x(iced::Right);
         container(
             row![
-                container(player).width(Fill).center_y(Fill),
+                container(player).center_y(Fill),
                 container(play).width(Fill).center_y(Fill),
-                container(account).width(Fill).center_y(Fill),
+                container(account).width(SIDE_WIDTH).center_y(Fill),
             ]
             .spacing(24),
         )

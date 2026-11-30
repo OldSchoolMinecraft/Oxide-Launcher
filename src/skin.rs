@@ -1158,7 +1158,7 @@ impl Editor {
                 .spacing(3)
                 .height(Fill),
             container(
-                button(container(text("Save to account").size(13).font(BOLD)).center_x(Fill))
+                button(container(text("Save to OSM account").size(13).font(BOLD)).center_x(Fill))
                     .padding([7, 8])
                     .width(Fill)
                     .style(chrome::control)
